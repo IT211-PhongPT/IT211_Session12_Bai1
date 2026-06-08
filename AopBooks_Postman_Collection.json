@@ -1,0 +1,291 @@
+{
+  "info": {
+    "_postman_id": "aop-books-collection-2024",
+    "name": "BÀI TẬP 1 – AOP BookController",
+    "description": "Kiểm thử đầy đủ CRUD API cho Book (Spring Boot AOP). Bao gồm: GET all, GET by id (200 & 404), POST (201 & 400), PUT (200 & 404), DELETE (204 & 404).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. GET all books – 200 OK",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Response is array', function () {",
+              "    pm.expect(pm.response.json()).to.be.an('array');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/books",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "books"]
+        },
+        "description": "Lấy danh sách tất cả sách. Trả về 200 OK và mảng JSON."
+      }
+    },
+    {
+      "name": "2. GET book by id – 200 OK",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Has id field', function () {",
+              "    pm.expect(pm.response.json()).to.have.property('id');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/books/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "books", "1"]
+        },
+        "description": "Lấy sách có id=1 (seed data). Trả về 200 OK."
+      }
+    },
+    {
+      "name": "3. GET book by id – 404 Not Found",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 404 Not Found', function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/books/9999",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "books", "9999"]
+        },
+        "description": "Lấy sách không tồn tại (id=9999). Trả về 404."
+      }
+    },
+    {
+      "name": "4. POST create book – 201 Created",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 201 Created', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.test('Returned book has generated id', function () {",
+              "    var json = pm.response.json();",
+              "    pm.expect(json.id).to.be.a('number');",
+              "    pm.expect(json.title).to.eql('Design Patterns');",
+              "});",
+              "// Lưu id để dùng trong PUT / DELETE",
+              "pm.environment.set('createdBookId', pm.response.json().id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Design Patterns\",\n  \"author\": \"Gang of Four\",\n  \"price\": 395000\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/books",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "books"]
+        },
+        "description": "Thêm sách mới. Server tự sinh ID. Trả về 201 Created."
+      }
+    },
+    {
+      "name": "5. POST create book – 400 Bad Request",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 400 Bad Request', function () {",
+              "    pm.response.to.have.status(400);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"\",\n  \"author\": \"\",\n  \"price\": -1\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/books",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "books"]
+        },
+        "description": "Gửi dữ liệu không hợp lệ (title/author rỗng, price âm). Trả về 400."
+      }
+    },
+    {
+      "name": "6. PUT update book – 200 OK",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Title updated', function () {",
+              "    pm.expect(pm.response.json().title).to.eql('Clean Code (Updated)');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Clean Code (Updated)\",\n  \"author\": \"Robert C. Martin\",\n  \"price\": 370000\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/books/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "books", "1"]
+        },
+        "description": "Cập nhật sách id=1. Trả về 200 OK với thông tin mới."
+      }
+    },
+    {
+      "name": "7. PUT update book – 404 Not Found",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 404 Not Found', function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Ghost Book\",\n  \"author\": \"Nobody\",\n  \"price\": 100000\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/books/9999",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "books", "9999"]
+        },
+        "description": "Cập nhật sách không tồn tại. Trả về 404."
+      }
+    },
+    {
+      "name": "8. DELETE book – 204 No Content",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 204 No Content', function () {",
+              "    pm.response.to.have.status(204);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/books/2",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "books", "2"]
+        },
+        "description": "Xóa sách id=2. Trả về 204 No Content."
+      }
+    },
+    {
+      "name": "9. DELETE book – 404 Not Found",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 404 Not Found', function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/books/9999",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "books", "9999"]
+        },
+        "description": "Xóa sách không tồn tại. Trả về 404."
+      }
+    }
+  ]
+}
